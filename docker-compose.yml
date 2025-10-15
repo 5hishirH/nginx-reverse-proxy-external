@@ -5,5 +5,5 @@ services:
       - "8080:80"
     env_file:
       - .env
-    volumes:
-      - ./public:/usr/share/nginx/html
+    # volumes:
+    #   - ./public:/usr/share/nginx/html

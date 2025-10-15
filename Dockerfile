@@ -3,6 +3,7 @@ FROM nginx:stable-alpine
 
 # Copy your NGINX template (not final conf)
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY public /usr/share/nginx/html
 
 # Expose port 80
 EXPOSE 80
