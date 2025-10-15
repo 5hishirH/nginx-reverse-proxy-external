@@ -1,0 +1,53 @@
+# ❌ No 'events {}' or 'http {}' — they already exist in base nginx.conf
+
+# DNS resolver for container name resolution
+resolver 1.1.1.1 valid=300s;
+resolver_timeout 10s;
+
+# ----------- Upstream servers -----------
+upstream user_service {
+    server ${USER_SERVICE_HOST}:443;
+}
+
+upstream order_service {
+    server ${ORDER_SERVICE_HOST}:443;
+}
+
+# ----------- Server block -----------
+server {
+    listen 80;
+
+    location = / {
+        return 200 "API Gateway is running\n";
+    }
+
+    # ----------- AUTH / USER service -----------
+    location ~ ^/api/v[0-9]+/auth/ {
+        proxy_pass https://user_service;
+        proxy_http_version 1.1;
+
+        proxy_ssl_server_name on;
+        proxy_ssl_name ${USER_SERVICE_HOST};
+
+        proxy_set_header Host ${USER_SERVICE_HOST};
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    # ----------- ORDER service -----------
+    location ~ ^/api/v[0-9]+/order/ {
+        proxy_pass https://order_service;
+        proxy_http_version 1.1;
+
+        proxy_ssl_server_name on;
+        proxy_ssl_name ${ORDER_SERVICE_HOST};
+
+        proxy_set_header Host ${ORDER_SERVICE_HOST};
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location / {
+        return 404 "Route not found\n";
+    }
+}
