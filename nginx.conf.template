@@ -17,9 +17,6 @@ upstream order_service {
 server {
     listen 80;
 
-    location = / {
-        return 200 "API Gateway is running\n";
-    }
 
     # ----------- AUTH / USER service -----------
     location ~ ^/api/v[0-9]+/auth/ {
@@ -48,6 +45,8 @@ server {
     }
 
     location / {
-        return 404 "Route not found\n";
+        root   /usr/share/nginx/html;
+        index  index.html;
+        try_files $uri $uri/ /index.html;
     }
 }
